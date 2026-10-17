@@ -1,0 +1,25 @@
+# Git
+.git
+.gitignore
+
+# Virtual Environment
+.venv
+venv
+ENV
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+
+# Terraform & Cloud
+infra/terraform/.terraform
+*.tfstate
+*.tfstate.*
+
+# Testing & Docs
+tests
+*.md
+diploma_screenshots
