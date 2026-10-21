@@ -4,6 +4,14 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+# Prometheus metrics
+from prometheus_fastapi_instrumentator import Instrumentator
+
+app = FastAPI(
+    title="Customer Churn Prediction API",
+    version="1.0"
+)
+
 # App creation
 app = FastAPI(
     title="Customer Churn Prediction API",
@@ -50,7 +58,7 @@ def health():
         return {"status": "healthy"}
     raise HTTPException(status_code=503, detail="Model not loaded")
 
-# 5. Головний ендпоінт інференсу
+# Main interface endpoint
 @app.post("/predict")
 def predict(customer: CustomerData):
     if model is None:
@@ -67,3 +75,6 @@ def predict(customer: CustomerData):
         "churn_prediction": prediction,
         "churn_probability": round(probability, 4)
     }
+
+# endpoint /metrics
+Instrumentator().instrument(app).expose(app)
