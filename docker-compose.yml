@@ -1,0 +1,22 @@
+services:
+  churn-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: azure-mlops-churn:v1.0
+    container_name: churn-service-local
+    ports:
+      - "8080:8000"
+    environment:
+      - PORT=8000
+      
+    # Resource limits (cgroups)
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+    restart: on-failure

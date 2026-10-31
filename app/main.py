@@ -51,7 +51,7 @@ class CustomerData(BaseModel):
             }
         }
 
-# Endpoint for Azure
+# Azure Endpoint
 @app.get("/healthz")
 def health():
     if model is not None:
