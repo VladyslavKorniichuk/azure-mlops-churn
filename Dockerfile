@@ -1,9 +1,5 @@
 FROM python:3.13-slim
 
-LABEL maintainer="Vladyslav Korniichuk" \
-      description="Telco Customer Churn Prediction API" \
-      version="1.0.0"
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -11,7 +7,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Create non-root user 
 RUN useradd -m -s /bin/false appuser
 
 # Install dependencies first to leverage Docker layer caching
