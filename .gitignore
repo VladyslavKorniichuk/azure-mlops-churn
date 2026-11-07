@@ -17,6 +17,8 @@ crash.log
 crash.*.log
 *.tfvars
 !*.tfvars.example
+*.auto.tfvars
+!*.auto.tfvars.example
 
 # IDEs
 .vscode/
@@ -24,6 +26,8 @@ crash.*.log
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # OS
 .DS_Store

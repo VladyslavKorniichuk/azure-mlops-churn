@@ -1,7 +1,6 @@
 variable "subscription_id" {
   type        = string
   description = "The Azure Subscription ID where resources will be provisioned"
-  default     = null
 }
 
 variable "project_name" {
