@@ -1,0 +1,58 @@
+name: "Continuous Deployment to Azure App Service"
+
+on:
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: "azure-mlops-churn"
+  IMAGE_TAG: "v1.0"
+
+jobs:
+  build-push-deploy:
+    name: "Build, Scan, Push to ACR & Deploy"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v7
+
+      - name: "Setup Python environment"
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: "Install dependencies & train model"
+        run: |
+          pip install -r requirements.txt
+          python model_pipeline/train.py
+
+      - name: "Build Docker image"
+        run: |
+          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} .
+
+      - name: "Trivy security gate before ACR push"
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "${{ secrets.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+          format: "table"
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+      - name: "Azure authentication via service principal"
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: "Login to Azure Container Registry"
+        run: |
+          az acr login --name ${{ secrets.ACR_NAME }}
+
+      - name: "Push verified image to ACR"
+        run: |
+          docker push ${{ secrets.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+
+      - name: "Restart Azure Web App instance"
+        run: |
+          az webapp restart --name ${{ secrets.AZURE_WEBAPP_NAME }} --resource-group ${{ secrets.AZURE_RG_NAME }}

@@ -1,0 +1,58 @@
+name: "CI & DevSecOps Pipeline"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  test-and-security-scan:
+    name: "Tests, Build & Trivy Security Audit"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v7
+
+      - name: "Setup Python environment"
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: "Install application dependencies"
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: "Train ML model artifact"
+        run: |
+          python model_pipeline/train.py
+
+      - name: "Execute automated tests (pytest)"
+        run: |
+          python -m pytest -v
+
+      - name: "Scan Terraform IaC for misconfigurations (Trivy)"
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "config"
+          scan-ref: "infra/terraform"
+          format: "table"
+          exit-code: "0"
+          severity: "CRITICAL,HIGH"
+
+      - name: "Build production Docker image"
+        run: |
+          docker build -t azure-mlops-churn:v1.0 .
+
+      - name: "Scan Docker image for CVEs (Trivy)"
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "azure-mlops-churn:v1.0"
+          format: "table"
+          exit-code: "0"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"

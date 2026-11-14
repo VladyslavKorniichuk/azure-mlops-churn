@@ -1,0 +1,56 @@
+name: "Infrastructure as Code (Terraform Azure)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action to perform (plan, apply, destroy)"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+jobs:
+  terraform-provision:
+    name: "Terraform Cloud Provisioning (TCP)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v7
+
+      - name: "Setup Terraform CLI"
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "latest"
+
+      - name: "Azure authentication via service principal"
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: "Terraform init & format validation"
+        run: |
+          terraform fmt -check
+          terraform init
+
+      - name: "Terraform plan"
+        if: ${{ inputs.action == 'plan' }}
+        run: |
+          terraform plan -var="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+
+      - name: "Terraform apply"
+        if: ${{ inputs.action == 'apply' }}
+        run: |
+          terraform apply -auto-approve -var="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+
+      - name: "Terraform destroy (cleanup)"
+        if: ${{ inputs.action == 'destroy' }}
+        run: |
+          terraform destroy -auto-approve -var="subscription_id=${{ secrets.AZURE_SUBSCRIPTION_ID }}"
