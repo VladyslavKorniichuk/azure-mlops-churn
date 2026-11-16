@@ -9,7 +9,7 @@ on:
 
 jobs:
   unit-tests:
-    name: "Quality Gate: Unit Tests & ML"
+    name: "Unit Tests & ML"
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout repository"
