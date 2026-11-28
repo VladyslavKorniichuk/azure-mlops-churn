@@ -32,3 +32,7 @@ crash.*.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated ML artifacts 
+model_pipeline/data/*.csv
+model_pipeline/model.joblib
