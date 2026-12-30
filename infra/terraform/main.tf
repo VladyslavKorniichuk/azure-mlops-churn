@@ -1,4 +1,4 @@
-# Generate a random suffix to ensure global uniqueness for ACR and Web App names
+# Generate a random suffix
 resource "random_string" "suffix" {
   length  = 5
   special = false
@@ -45,7 +45,7 @@ resource "azurerm_linux_web_app" "app" {
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   service_plan_id     = azurerm_service_plan.asp.id
-  https_only          = true # Enforce HTTPS traffic only
+  https_only          = true 
 
   # System-Assigned Managed Identity for passwordless ACR authentication
   identity {
@@ -54,7 +54,7 @@ resource "azurerm_linux_web_app" "app" {
 
   site_config {
     always_on                               = true
-    container_registry_use_managed_identity = true # Instructs Web App to use Managed Identity for ACR pull
+    container_registry_use_managed_identity = true # For ACR pull
 
     application_stack {
       docker_image_name   = var.docker_image_name
@@ -70,7 +70,7 @@ resource "azurerm_linux_web_app" "app" {
   tags = azurerm_resource_group.rg.tags
 }
 
-# IAM Role Assignment: Grant Web App permission to pull images from ACR
+# Grant Web App permission to pull images from ACR
 resource "azurerm_role_assignment" "acr_pull" {
   scope                = azurerm_container_registry.acr.id
   role_definition_name = "AcrPull"

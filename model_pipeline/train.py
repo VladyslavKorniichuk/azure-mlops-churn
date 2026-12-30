@@ -97,7 +97,7 @@ def train():
 
         print(f"{name:<22} {acc:>10.4f} {f1:>10.4f} {roc_auc:>10.4f}")
 
-        # Select the bset model by ROC-AUC
+        # Select the best model by ROC-AUC
         if roc_auc > best_roc_auc:
             best_roc_auc = roc_auc
             best_model = pipeline
